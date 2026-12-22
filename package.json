@@ -1,0 +1,11 @@
+{
+  "name": "rupeekit",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "RupeeKit — India's money calculators. Static site, client-side only.",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "npx --yes serve dist -l 4173"
+  }
+}
