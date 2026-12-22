@@ -14,6 +14,7 @@ const ROOT = dirname(fileURLToPath(import.meta.url));
 const DIST = join(ROOT, 'dist');
 const ORIGIN = site.url;
 const YEAR = new Date().getFullYear();
+const ASSET_V = Date.now().toString(36);
 
 /* ------------------------------------------------------------------ */
 /* helpers                                                            */
@@ -141,7 +142,7 @@ function layout(opts) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Manrope:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
-    <link rel="stylesheet" href="/assets/site.css">
+    <link rel="stylesheet" href="/assets/site.css?v=${ASSET_V}">
     ${noindex ? '' : `<meta property="og:site_name" content="${esc(site.name)}">
     <meta property="og:locale" content="en_US">
     <meta property="og:type" content="website">
@@ -166,7 +167,7 @@ ${body}
     </main>
     ${footerMarkup()}
   </div>
-  <script src="/assets/app.js" defer></script>
+  <script src="/assets/app.js?v=${ASSET_V}" defer></script>
 </body>
 </html>
 `;
@@ -726,7 +727,7 @@ function notFoundPage() {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Manrope:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v=${ASSET_V}">
 </head>
 <body>${body}</body>
 </html>
