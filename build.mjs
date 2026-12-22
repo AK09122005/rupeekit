@@ -51,7 +51,7 @@ const DESKTOP_NAV = [
 
 function countryOptions(selected) {
   return countries
-    .map((c) => `<option value="${c.code}"${c.code === selected ? ' selected' : ''}>${esc(c.name)} \u00B7 ${esc(c.currency)}</option>`)
+    .map((c) => `<option value="${c.code}"${c.code === selected ? ' selected' : ''}>${esc(c.name)}</option>`)
     .join('');
 }
 
