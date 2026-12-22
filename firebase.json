@@ -5,6 +5,17 @@
     "cleanUrls": true,
     "trailingSlash": false,
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "redirects": [
+      { "source": "/in-hand-salary", "destination": "/take-home-salary", "type": 301 },
+      { "source": "/hra-exemption", "destination": "/take-home-salary", "type": 301 },
+      { "source": "/salary-hike", "destination": "/salary-raise", "type": 301 },
+      { "source": "/emi", "destination": "/loan", "type": 301 },
+      { "source": "/home-loan-prepayment", "destination": "/loan-prepayment", "type": 301 },
+      { "source": "/sip", "destination": "/monthly-investment", "type": 301 },
+      { "source": "/fd", "destination": "/compound-interest", "type": 301 },
+      { "source": "/gratuity", "destination": "/calculators", "type": 301 },
+      { "source": "/gst", "destination": "/vat", "type": 301 }
+    ],
     "headers": [
       {
         "source": "**/*.@(css|js|svg|png|woff2)",

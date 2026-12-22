@@ -1,50 +1,50 @@
 // Every calculator: fields, copy, formula explanation, FAQs.
-// Copy is deliberately specific and rule-based (that is what ranks and what
-// AdSense reviewers look for) — no filler sentences.
+// Copy is country-agnostic: the selected country supplies currency, tax
+// brackets, social contributions and default rates at runtime.
+//
+// Field extras:
+//   currency: true    → prefix is replaced by the selected country's symbol
+//   defaultKey: '...' → value comes from the country's defaults (falls back to `default`)
 
 export const categories = [
   { id: 'salary', name: 'Salary & take-home' },
   { id: 'tax', name: 'Income tax' },
-  { id: 'loans', name: 'Loans & EMI' },
-  { id: 'investing', name: 'Savings & investing' },
-  { id: 'business', name: 'Business & GST' },
+  { id: 'loans', name: 'Loans & repayments' },
+  { id: 'investing', name: 'Investing & saving' },
+  { id: 'planning', name: 'Planning' },
 ];
 
 export const calculators = [
   /* ------------------------------------------------------------------ */
   {
-    slug: 'in-hand-salary',
+    slug: 'take-home-salary',
     category: 'salary',
-    name: 'In-hand salary calculator',
-    navName: 'In-hand salary',
-    title: 'In-Hand Salary Calculator — CTC to Monthly Take-Home (India)',
-    h1: 'In-hand salary calculator',
-    lede: 'Your CTC is not your salary. Enter your annual package and see exactly what reaches your bank account each month after PF, professional tax and income tax.',
-    meta: 'Convert CTC to monthly in-hand salary using FY 2025-26 tax rules, EPF contributions and professional tax. Free India salary calculator.',
-    keywords: ['in hand salary calculator', 'ctc to in hand', 'take home salary india'],
+    name: 'Take-home salary calculator',
+    navName: 'Take-home salary',
+    title: 'Take-Home Salary Calculator — Gross to Net Pay After Tax (Worldwide)',
+    h1: 'Take-home salary calculator',
+    lede: 'Your gross salary is not what reaches your bank account. Pick your country and see the monthly net pay after income tax and social contributions.',
+    meta: 'Convert gross salary to monthly take-home pay after income tax and social contributions. National rules for 24 countries, in local currency.',
+    keywords: ['take home salary calculator', 'gross to net calculator', 'net pay calculator'],
     fields: [
-      { id: 'ctc', label: 'Annual CTC', type: 'number', default: 1200000, prefix: '₹', step: 10000, help: 'The total cost to company printed in your offer letter.' },
-      { id: 'basicPct', label: 'Basic salary as % of CTC', type: 'select', default: '40', options: [['40', '40% (typical)'], ['45', '45%'], ['50', '50% (PF-heavy)'], ['35', '35%']] },
-      { id: 'city', label: 'City type', type: 'select', default: 'metro', options: [['metro', 'Metro (Delhi, Mumbai, Kolkata, Chennai)'], ['nonmetro', 'Non-metro']], help: 'HRA is 50% of basic in metros and 40% elsewhere.' },
-      { id: 'pfBase', label: 'Employer PF is calculated on', type: 'select', default: 'capped', options: [['capped', '₹15,000 wage ceiling (statutory minimum)'], ['full', 'Full basic (common at large employers)']], help: 'This changes take-home more than any other setting at higher salaries.' },
-      { id: 'ptax', label: 'Professional tax per year', type: 'number', default: 2400, prefix: '₹', step: 100, help: '₹2,400 in most states, ₹2,500 in Maharashtra, nil in a few.' },
+      { id: 'salary', label: 'Gross annual salary', type: 'number', currency: true, defaultKey: 'salary', default: 75000, step: 1000, help: 'Salary before income tax and employee social contributions.' },
     ],
     how: `
-      <p>An offer letter quotes CTC — cost to company. That figure includes money the employer pays on your behalf but never hands to you: the employer's share of EPF and the gratuity provision. Your taxable salary is therefore lower than CTC from the first rupee.</p>
-      <p>The calculator builds the standard structure Indian employers use. Basic salary is a fixed percentage of CTC, HRA is a percentage of basic, employer EPF is 12% of basic (capped at the ₹15,000 statutory wage ceiling), and gratuity is provisioned at 4.81% of basic. Whatever remains is special allowance — the flexible part that absorbs the difference.</p>
-      <p>From gross salary, three things are deducted: your own 12% EPF contribution, professional tax, and TDS on income tax computed under the new regime with the ₹75,000 standard deduction.</p>`,
+      <p>Take-home pay is gross salary minus the two things almost every tax system deducts from a payslip: personal income tax and the employee's share of social insurance. Income tax is usually progressive — each band of income is taxed at its own rate, so only the income above a threshold pays the higher rate. Most countries also give a standard deduction or personal allowance before any tax is charged.</p>
+      <p>Social contributions fund pensions, health care and unemployment insurance. Some are flat percentages of gross pay, some stop at a ceiling, and some are progressive. The breakdown on this page lists each contribution separately so you can see where the money goes.</p>
+      <p>Select your country in the header. The calculator switches currency, tax brackets, allowance and social contribution rules to that country's national system, and shows the annual and monthly net pay.</p>`,
     points: [
-      '<strong>Employer PF and gratuity are not income</strong> — they are part of CTC but never appear in your monthly credit.',
-      '<strong>Basic is the lever that matters</strong> — a higher basic means more PF (forced savings, lower take-home) and a higher gratuity later.',
-      '<strong>EPF is capped at ₹15,000 basic</strong> — above that, contributions stay flat unless your employer opts for higher PF on full basic. Switch the setting above to see both.',
-      '<strong>Tax here uses the new regime</strong> — it is the default for salaried employees and gives a ₹75,000 standard deduction.',
-      '<strong>Actual payslips vary</strong> — variable pay, joining bonus, shift allowance and food coupons all change the split.',
+      '<strong>Gross is not net</strong> — income tax and employee social contributions are both taken out before your salary reaches your account.',
+      '<strong>Progressive rates</strong> — moving into a higher tax band does not tax all your income at that rate, only the part inside the band.',
+      '<strong>National level only</strong> — state, provincial and local income taxes are not included, because they vary by region.',
+      '<strong>Your payslip may differ</strong> — pension top-ups, health insurance premiums, benefits and tax credits change the exact figure.',
+      '<strong>Nothing is stored</strong> — the calculation runs entirely in your browser.',
     ],
     faq: [
-      { q: 'Is in-hand salary calculated on CTC or gross salary?', a: 'On gross salary. CTC minus employer EPF and gratuity provision equals gross salary. From gross, subtract your EPF, professional tax and income tax to reach in-hand.' },
-      { q: 'Why is my in-hand so much lower than CTC divided by 12?', a: 'Because CTC includes employer contributions you never receive in cash, and because income tax and PF are deducted before the money reaches you. A ₹12 lakh CTC typically pays around ₹93,000–₹95,000 a month in hand under the new regime, because taxable income after the ₹75,000 standard deduction falls below the ₹12 lakh rebate limit.' },
-      { q: 'Does a higher basic salary increase or reduce my take-home?', a: 'It reduces monthly take-home because PF is a percentage of basic, but it increases your retirement corpus and gratuity. A lower basic with higher allowances pays more cash now.' },
-      { q: 'Does this include variable pay or bonus?', a: 'No. Enter fixed CTC only. Variable pay is usually paid annually or quarterly and is taxed in the year it is received.' },
+      { q: 'How is take-home salary calculated?', a: 'Start with gross salary. Subtract the country\'s standard allowance or deduction, apply the income tax brackets to what is left (and any tax credit), then subtract employee social contributions such as pension or health insurance. The result is annual net pay; divide by twelve for the monthly figure.' },
+      { q: 'Why is my actual payslip different?', a: 'This calculator uses national rules and a standard single-person model. Employers may deduct extra items such as private pension contributions, health plan premiums or company benefits, and local or state taxes are not included.' },
+      { q: 'Does it include state or provincial taxes?', a: 'No. Only national or federal income tax and national employee social contributions are modelled. Countries with significant sub-national taxes — such as the United States, Canada and Australia — will have a lower actual net pay in many regions.' },
+      { q: 'What about bonuses and variable pay?', a: 'Enter fixed annual salary only. Bonuses are taxed when paid and can be withheld at a different rate, so including them here would distort the monthly picture.' },
     ],
   },
 
@@ -54,316 +54,314 @@ export const calculators = [
     category: 'tax',
     name: 'Income tax calculator',
     navName: 'Income tax',
-    title: 'Income Tax Calculator FY 2025-26 — New vs Old Regime (India)',
+    title: 'Income Tax Calculator — National Rates for 24 Countries',
     h1: 'Income tax calculator',
-    lede: 'Compare the new and old tax regimes side by side on the same income, with the actual slab rates, rebate, surcharge and cess that apply this year.',
-    meta: 'Calculate income tax for FY 2025-26 under the new and old regime with section 87A rebate, surcharge and 4% cess. See which regime saves you more.',
-    keywords: ['income tax calculator', 'new vs old tax regime', 'tax calculator india'],
+    lede: 'Work out personal income tax and social contributions on an annual income, using the national brackets and allowance for your country.',
+    meta: 'Calculate personal income tax and employee social contributions for 24 countries, with tax brackets, allowances, credits and effective tax rate.',
+    keywords: ['income tax calculator', 'tax bracket calculator', 'net income calculator'],
     fields: [
-      { id: 'income', label: 'Gross annual income', type: 'number', default: 1500000, prefix: '₹', step: 10000, help: 'Total income before any deduction, including salary, interest and rent.' },
-      { id: 'salary', label: 'Income is from salary', type: 'select', default: 'yes', options: [['yes', 'Yes — apply standard deduction'], ['no', 'No — business or other income']] },
-      { id: 'age', label: 'Age during the year', type: 'select', default: 'below60', options: [['below60', 'Below 60'], ['60to80', '60 to 80'], ['80plus', '80 and above']], help: 'Higher basic exemption applies only in the old regime.' },
-      { id: 'd80c', label: '80C investments (old regime)', type: 'number', default: 150000, prefix: '₹', step: 5000, help: 'PF, PPF, ELSS, life insurance, principal on home loan. Capped at ₹1.5 lakh.' },
-      { id: 'd80d', label: '80D health insurance (old regime)', type: 'number', default: 25000, prefix: '₹', step: 1000, help: 'Up to ₹25,000 for self, more if parents are senior citizens.' },
-      { id: 'd80ccd', label: '80CCD(1B) NPS (old regime)', type: 'number', default: 0, prefix: '₹', step: 5000, help: 'Additional ₹50,000 for NPS.' },
-      { id: 'hloan', label: 'Home loan interest (old regime)', type: 'number', default: 0, prefix: '₹', step: 10000, help: 'Section 24(b), up to ₹2 lakh on a self-occupied house.' },
+      { id: 'income', label: 'Gross annual income', type: 'number', currency: true, defaultKey: 'salary', default: 75000, step: 1000, help: 'Total income before tax, in local currency.' },
     ],
     how: `
-      <p>India taxes individuals on a slab basis: each band of income is taxed at its own rate, not the whole amount at the top rate. The new regime under section 115BAC is the default, offers lower rates, and allows almost no deductions. The old regime has higher rates but lets you subtract investments under 80C, 80D and 80CCD(1B), plus home loan interest and HRA.</p>
-      <p>After the slab tax, section 87A gives a rebate: under the new regime, tax is nil if taxable income is up to ₹12,00,000, with a rebate of up to ₹60,000. Under the old regime the rebate is ₹12,500 and applies only up to ₹5,00,000. Surcharge then applies on very high incomes, and 4% health and education cess is added on top of everything.</p>
-      <p>For salaried taxpayers, the standard deduction is ₹75,000 in the new regime and ₹50,000 in the old one. That is applied automatically here when you mark the income as salary.</p>`,
+      <p>Income tax is charged on taxable income — gross income minus the standard allowance or deduction — band by band. Each band's slice is multiplied by its own rate and the results are added together. That is why the rate on your last unit of income (the marginal rate) is higher than the average rate you actually pay.</p>
+      <p>Many countries then apply a tax credit or rebate that reduces the bill directly, and charge employee social contributions separately on gross pay. The result section shows both, plus your net annual and monthly income and the effective tax rate.</p>
+      <p>Choose your country in the header to switch brackets, currency and social contribution rules. The tax rules table on this page updates to show the exact bands being applied.</p>`,
     points: [
-      '<strong>The new regime wins for most people</strong> — it needs roughly ₹4–5 lakh of old-regime deductions before the old regime catches up.',
-      '<strong>The old regime still wins</strong> for high earners with a home loan, HRA and full 80C, 80D and NPS claims.',
-      '<strong>Marginal relief applies</strong> just above ₹12 lakh under the new regime, so crossing the threshold never costs more than the extra income.',
-      '<strong>Salaried cannot claim HRA here</strong> — use the HRA calculator to size it, then add it to your old-regime deductions.',
-      '<strong>Cess is unavoidable</strong> — 4% on tax plus surcharge in both regimes.',
+      '<strong>Marginal versus average rate</strong> — the marginal rate applies to your next unit of income; the effective rate is total tax divided by gross income, and is always lower.',
+      '<strong>Allowances matter</strong> — a standard deduction reduces taxable income before any rate is applied.',
+      '<strong>Credits are better than deductions</strong> — a credit reduces tax directly, so each unit of credit is worth a full unit of tax.',
+      '<strong>Social contributions are separate</strong> — they are not income tax, but they still leave your pocket.',
+      '<strong>National estimates</strong> — regional and local income taxes are excluded.',
     ],
     faq: [
-      { q: 'Which regime should I choose for FY 2025-26?', a: 'Choose the new regime unless your total old-regime deductions exceed roughly ₹4.5–5 lakh for incomes near ₹15 lakh. The threshold rises with income. Run both numbers above and pick the lower tax.' },
-      { q: 'Can I switch regimes every year?', a: 'Yes, if you have no business income — you can change the choice in each year\'s return. Taxpayers with business or professional income can switch only once in a lifetime, using Form 10-IEA.' },
-      { q: 'Is the ₹75,000 standard deduction available in the old regime?', a: 'No. The standard deduction is ₹50,000 in the old regime and ₹75,000 in the new regime.' },
-      { q: 'Does the rebate apply to surcharge too?', a: 'No. The section 87A rebate reduces the slab tax only. Surcharge and cess are computed after the rebate.' },
+      { q: 'How is income tax calculated?', a: 'Taxable income is gross income minus the standard allowance. Each tax bracket rate is applied only to the slice of income inside that bracket, then the results are added. Any fixed credit or rebate is subtracted from the total.' },
+      { q: 'What is an effective tax rate?', a: 'Total tax divided by gross income. Because only the top slice is taxed at the highest rate, the effective rate is always below your marginal rate.' },
+      { q: 'Are local or state taxes included?', a: 'No. The calculator applies national or federal rules only. Regional and local income taxes vary widely and are not modelled.' },
+      { q: 'Why does the calculator ask for annual income?', a: 'Annual income makes brackets comparable across countries — some systems publish monthly tables, others annual ones, and this tool converts everything to an annual basis.' },
     ],
   },
 
   /* ------------------------------------------------------------------ */
   {
-    slug: 'hra-exemption',
-    category: 'tax',
-    name: 'HRA exemption calculator',
-    navName: 'HRA exemption',
-    title: 'HRA Exemption Calculator — House Rent Allowance (India)',
-    h1: 'HRA exemption calculator',
-    lede: 'House rent allowance is only partly exempt. This works out the exempt portion using the three-rule test in section 10(13A).',
-    meta: 'Calculate your HRA exemption under section 10(13A): the least of actual HRA, rent minus 10% of basic, and 50% or 40% of basic salary.',
-    keywords: ['hra exemption calculator', 'house rent allowance exemption', 'hra calculation'],
-    fields: [
-      { id: 'basic', label: 'Basic salary + DA (annual)', type: 'number', default: 480000, prefix: '₹', step: 10000, help: 'Basic plus dearness allowance only — not the full salary.' },
-      { id: 'hra', label: 'HRA received (annual)', type: 'number', default: 240000, prefix: '₹', step: 10000 },
-      { id: 'rent', label: 'Rent paid (annual)', type: 'number', default: 300000, prefix: '₹', step: 10000 },
-      { id: 'city', label: 'City type', type: 'select', default: 'metro', options: [['metro', 'Metro — 50% of basic'], ['nonmetro', 'Non-metro — 40% of basic']] },
-    ],
-    how: `
-      <p>Section 10(13A) exempts the <em>least</em> of three amounts. The test exists so that the exemption can never exceed what you actually pay in rent, nor what your employer pays you as HRA, nor a fixed proportion of your basic salary.</p>
-      <p>Only basic salary plus dearness allowance counts — not special allowance, not bonus, not employer PF. That is why employees with a low basic get a small HRA exemption even when their rent is high.</p>
-      <p>The exemption is available only under the old regime. If you have opted for the new regime, HRA is fully taxable and this number does not reduce your tax.</p>`,
-    points: [
-      '<strong>Metro means only four cities</strong> — Delhi, Mumbai, Kolkata and Chennai get the 50% limit; every other city gets 40%.',
-      '<strong>Rent to a parent is allowed</strong> if they own the house and declare the rent as income, and you have proof of payment.',
-      '<strong>Rent to self or spouse is not allowed</strong> — you cannot pay rent to yourself or to a spouse who owns the house jointly with you.',
-      '<strong>Landlord PAN is mandatory</strong> when annual rent exceeds ₹1,00,000.',
-      '<strong>Old regime only</strong> — the new regime gives no HRA exemption.',
-    ],
-    faq: [
-      { q: 'What is the 10% of basic rule in HRA?', a: 'The exemption cannot exceed rent paid minus 10% of basic salary plus DA. That 10% is treated as the portion of rent you are expected to bear yourself.' },
-      { q: 'Can I claim HRA and home loan interest together?', a: 'Yes, if the rented house and the owned house are in different cities, or if you own a house that is let out. Claiming both for the same city is questioned by the department.' },
-      { q: 'Do I need rent receipts?', a: 'Yes. Keep receipts, a rent agreement and bank transfer proof. Landlord PAN is required when rent exceeds ₹1,00,000 a year.' },
-      { q: 'Is HRA exemption available to self-employed people?', a: 'No. They claim a deduction under section 80GG instead, which is capped at ₹60,000 a year.' },
-    ],
-  },
-
-  /* ------------------------------------------------------------------ */
-  {
-    slug: 'salary-hike',
+    slug: 'salary-raise',
     category: 'salary',
-    name: 'Salary hike calculator',
-    navName: 'Salary hike',
-    title: 'Salary Hike Calculator — Percentage Increase and New In-Hand',
-    h1: 'Salary hike calculator',
-    lede: 'Work out the percentage hike between two packages, and see what the raise is actually worth after tax.',
-    meta: 'Calculate your salary hike percentage from old and new CTC, and see the real monthly increase in take-home pay after income tax.',
-    keywords: ['salary hike calculator', 'percentage increase in salary', 'ctc hike percentage'],
+    name: 'Salary raise calculator',
+    navName: 'Salary raise',
+    title: 'Salary Raise Calculator — Percentage Increase and After-Tax Gain',
+    h1: 'Salary raise calculator',
+    lede: 'Work out the percentage raise between two salaries, and see what the increase is actually worth after tax each month.',
+    meta: 'Calculate a salary raise percentage from current and new gross salary, and see the real monthly take-home increase after income tax.',
+    keywords: ['salary raise calculator', 'salary increase percentage', 'pay rise calculator'],
     fields: [
-      { id: 'oldCtc', label: 'Current CTC', type: 'number', default: 800000, prefix: '₹', step: 10000 },
-      { id: 'newCtc', label: 'New CTC', type: 'number', default: 1100000, prefix: '₹', step: 10000 },
-      { id: 'basicPct', label: 'Basic as % of CTC', type: 'select', default: '40', options: [['40', '40%'], ['45', '45%'], ['50', '50%']] },
+      { id: 'oldSalary', label: 'Current annual salary', type: 'number', currency: true, defaultKey: 'salary', default: 75000, step: 1000 },
+      { id: 'newSalary', label: 'New annual salary', type: 'number', currency: true, defaultKey: 'salaryRaise', default: 97500, step: 1000 },
     ],
     how: `
-      <p>A hike percentage is the increase divided by the old package, not the new one: <em>(new − old) ÷ old × 100</em>. Dividing by the new figure understates the raise and is a common error in offer comparisons.</p>
-      <p>The number that matters more is the change in take-home. Because income tax is progressive, the last rupees of a raise are taxed at your marginal rate — 30% plus cess once you are past ₹24 lakh under the new regime. A 30% hike can therefore deliver well under 30% more cash.</p>
-      <p>This calculator applies the same structure as the in-hand salary calculator to both packages, so the difference you see is a genuine after-tax comparison rather than a ratio of two CTC figures.</p>`,
+      <p>A raise percentage is the increase divided by the old salary: <em>(new − old) ÷ old × 100</em>. Dividing by the new figure understates the raise — going from 75,000 to 98,000 is a 30.7% raise, not 23.5%.</p>
+      <p>The number that matters more is the change in take-home pay. Because income tax is progressive, extra income at the top is taxed at your marginal rate plus social contributions. A 30% raise can therefore deliver noticeably less than 30% more cash each month.</p>
+      <p>Select your country in the header. Both salaries are run through that country's income tax and social contribution rules, so the monthly difference is a genuine after-tax comparison rather than a ratio of gross figures.</p>`,
     points: [
-      '<strong>Always divide by the old CTC</strong> — that is what "30% hike" conventionally means.',
-      '<strong>Watch the fixed vs variable split</strong> — a hike loaded into variable pay is not guaranteed cash.',
-      '<strong>Tax is progressive</strong> — the effective rate on the incremental rupees is your marginal slab rate, not your average rate.',
-      '<strong>PF grows with basic</strong> — part of the raise becomes forced savings rather than monthly cash.',
+      '<strong>Always divide by the old salary</strong> — that is what a percentage raise conventionally means.',
+      '<strong>Tax is progressive</strong> — the extra income is taxed at your marginal rate, not your average rate.',
+      '<strong>Social contributions rise too</strong> — a higher salary means larger pension or insurance deductions.',
+      '<strong>Watch variable pay</strong> — a raise loaded into a bonus or commission is not guaranteed monthly cash.',
+      '<strong>Check the monthly change</strong> — that is the figure your budget actually feels.',
     ],
     faq: [
-      { q: 'How is hike percentage calculated?', a: 'Divide the increase by the old CTC and multiply by 100. Going from ₹8 lakh to ₹11 lakh is a 37.5% hike, not 27%.' },
-      { q: 'Why is my take-home increase smaller than the hike percentage?', a: 'Tax is progressive, PF rises with basic, and part of the new CTC may be variable pay paid later rather than monthly.' },
-      { q: 'Does a hike affect my gratuity?', a: 'Yes. Gratuity is based on last drawn basic plus DA, so a higher basic at exit raises gratuity for the whole period of service.' },
+      { q: 'How do I calculate a raise percentage?', a: 'Subtract the old salary from the new salary, divide by the old salary, and multiply by 100. From 75,000 to 98,000 is a 30.67% raise.' },
+      { q: 'Why is the take-home increase smaller than the raise percentage?', a: 'Income tax is progressive and social contributions rise with gross salary. Extra income near the top is taxed at your marginal rate rather than your average rate, so net pay rises by less than gross pay.' },
+      { q: 'Does the calculator include bonuses?', a: 'No. Enter fixed annual salary for both figures. Bonuses are taxed when paid and their withholding can differ.' },
+      { q: 'What if the new salary is lower?', a: 'The calculator still works — a negative percentage shows a pay cut and a negative monthly change shows how much take-home falls.' },
     ],
   },
 
   /* ------------------------------------------------------------------ */
   {
-    slug: 'emi',
+    slug: 'loan',
     category: 'loans',
-    name: 'EMI calculator',
-    navName: 'EMI',
-    title: 'EMI Calculator — Monthly Instalment, Interest and Total Cost',
-    h1: 'EMI calculator',
-    lede: 'The monthly instalment for any loan, plus how much of what you pay is actually interest.',
-    meta: 'Calculate EMI, total interest and total repayment for home, car or personal loans. See the interest share of every instalment.',
-    keywords: ['emi calculator', 'loan emi calculator', 'home loan emi'],
+    name: 'Loan repayment calculator',
+    navName: 'Loan repayment',
+    title: 'Loan Repayment Calculator (EMI) — Monthly Payment, Interest and Total Cost',
+    h1: 'Loan repayment calculator',
+    lede: 'The fixed monthly payment for any loan, plus how much of what you pay over the full term is actually interest.',
+    meta: 'Calculate the monthly repayment (EMI), total interest and total cost of a loan for any amount, rate and term, in your local currency.',
+    keywords: ['loan calculator', 'emi calculator', 'monthly payment calculator', 'loan interest calculator'],
     fields: [
-      { id: 'amount', label: 'Loan amount', type: 'number', default: 3000000, prefix: '₹', step: 50000 },
-      { id: 'rate', label: 'Interest rate (annual)', type: 'number', default: 8.5, suffix: '%', step: 0.05, help: 'Enter the reducing-balance rate your lender quotes.' },
-      { id: 'years', label: 'Tenure', type: 'number', default: 20, suffix: 'years', step: 1 },
+      { id: 'amount', label: 'Loan amount', type: 'number', currency: true, defaultKey: 'loan', default: 300000, step: 1000 },
+      { id: 'rate', label: 'Annual interest rate', type: 'number', defaultKey: 'loanRate', default: 6.5, suffix: '%', step: 0.05, help: 'The reducing-balance rate quoted by the lender.' },
+      { id: 'years', label: 'Term', type: 'number', default: 20, suffix: 'years', step: 1 },
     ],
     how: `
-      <p>EMI is a fixed payment that clears both interest and principal over the tenure. It is computed on a reducing balance, so interest is charged only on the outstanding amount — early instalments are mostly interest, later ones mostly principal.</p>
-      <p>Because the instalment is fixed but interest is front-loaded, total interest over a long tenure can approach or exceed the amount borrowed. A 20-year home loan at 8.5% costs roughly as much in interest as the principal itself.</p>
-      <p>Prepaying early attacks the years when interest dominates, which is why a small prepayment in year three saves far more than the same amount paid in year fifteen.</p>`,
+      <p>A loan repayment is a fixed monthly instalment that clears both interest and principal over the term. Interest is charged on the outstanding balance, so early payments are mostly interest and later payments are mostly principal.</p>
+      <p>The formula is <em>M = P × r × (1+r)^n ÷ ((1+r)^n − 1)</em>, where P is the principal, r the monthly interest rate (annual rate ÷ 12 ÷ 100) and n the number of monthly payments.</p>
+      <p>Because the payment is fixed while interest is front-loaded, a long term can make total interest approach or exceed the amount borrowed. That is why the term matters at least as much as the interest rate.</p>`,
     points: [
-      '<strong>Tenure drives total cost more than rate</strong> — stretching 15 years to 20 adds years of interest for a small drop in EMI.',
-      '<strong>Interest is front-loaded</strong> — in year one of a 20-year loan, roughly 80% of each EMI is interest.',
-      '<strong>Prepayment goes straight to principal</strong> — and saves all future interest on that amount.',
-      '<strong>Floating rate loans reprice the EMI or the tenure</strong> — most lenders keep the EMI and shorten or extend the term.',
+      '<strong>Term drives total cost</strong> — stretching a loan from 15 to 20 years lowers the monthly payment but adds years of interest.',
+      '<strong>Interest is front-loaded</strong> — in the first years most of each payment covers interest rather than principal.',
+      '<strong>Overpaying helps early</strong> — an extra payment in year one saves far more than the same amount paid in year fifteen.',
+      '<strong>Compare the APR, not just the rate</strong> — fees and insurance raise the true cost of borrowing.',
+      '<strong>Fixed versus variable</strong> — a variable-rate loan can reprice, changing the payment or the remaining term.',
     ],
     faq: [
-      { q: 'What is the EMI formula?', a: 'EMI = P × r × (1+r)^n ÷ ((1+r)^n − 1), where P is the principal, r the monthly rate (annual ÷ 12 ÷ 100) and n the number of months.' },
-      { q: 'Does a longer tenure reduce my EMI?', a: 'Yes, but total interest rises sharply. Doubling the tenure roughly doubles the interest paid even though the EMI falls.' },
-      { q: 'Is it better to prepay or invest?', a: 'Compare the loan rate with the post-tax return you expect. Prepaying a 9% loan is equivalent to a guaranteed 9% tax-free return.' },
-      { q: 'Does the calculator include processing fees?', a: 'No. Lenders typically charge 0.25%–2% of the loan as a one-time fee, plus insurance in some cases.' },
+      { q: 'What is the loan repayment formula?', a: 'M = P × r × (1+r)^n ÷ ((1+r)^n − 1), where P is the loan amount, r the monthly rate (annual ÷ 12 ÷ 100) and n the number of months.' },
+      { q: 'Does a longer term reduce monthly cost?', a: 'Yes, but total interest rises sharply. Doubling the term roughly doubles the interest paid even though the monthly payment falls.' },
+      { q: 'Does this include fees or insurance?', a: 'No. Lenders may charge arrangement fees, valuation fees or insurance that are not part of the monthly repayment.' },
+      { q: 'Is the rate fixed or variable in this calculation?', a: 'The calculation assumes the quoted annual rate stays unchanged for the whole term. If the loan is variable, the payment will change when rates change.' },
     ],
   },
 
   /* ------------------------------------------------------------------ */
   {
-    slug: 'home-loan-prepayment',
+    slug: 'loan-prepayment',
     category: 'loans',
-    name: 'Home loan prepayment calculator',
+    name: 'Loan prepayment calculator',
     navName: 'Loan prepayment',
-    title: 'Home Loan Prepayment Calculator — Interest Saved and Years Cut',
-    h1: 'Home loan prepayment calculator',
-    lede: 'See how much interest an extra payment saves and how many years it takes off your loan.',
-    meta: 'Calculate the interest saved and tenure reduced by prepaying your home loan, with an extra monthly payment or a one-time lump sum.',
-    keywords: ['home loan prepayment calculator', 'loan prepayment benefit', 'interest saved prepayment'],
+    title: 'Loan Prepayment Calculator — Interest Saved and Time Cut',
+    h1: 'Loan prepayment calculator',
+    lede: 'See how much interest an extra monthly payment or a lump sum saves, and how many months it takes off your loan.',
+    meta: 'Calculate the interest saved and term reduced by overpaying a loan monthly or with a lump sum, in your local currency.',
+    keywords: ['loan prepayment calculator', 'overpayment calculator', 'interest saved calculator'],
     fields: [
-      { id: 'amount', label: 'Outstanding loan', type: 'number', default: 3000000, prefix: '₹', step: 50000 },
-      { id: 'rate', label: 'Interest rate (annual)', type: 'number', default: 8.5, suffix: '%', step: 0.05 },
-      { id: 'years', label: 'Years remaining', type: 'number', default: 18, suffix: 'years', step: 1 },
-      { id: 'extra', label: 'Extra amount each month', type: 'number', default: 5000, prefix: '₹', step: 500, help: 'Any regular additional payment on top of the EMI.' },
-      { id: 'lump', label: 'One-time prepayment', type: 'number', default: 0, prefix: '₹', step: 25000, help: 'A single lump sum paid today. Leave as zero to ignore.' },
+      { id: 'amount', label: 'Outstanding loan', type: 'number', currency: true, defaultKey: 'loan', default: 300000, step: 1000 },
+      { id: 'rate', label: 'Annual interest rate', type: 'number', defaultKey: 'loanRate', default: 6.5, suffix: '%', step: 0.05 },
+      { id: 'years', label: 'Years remaining', type: 'number', default: 20, suffix: 'years', step: 1 },
+      { id: 'extra', label: 'Extra payment each month', type: 'number', currency: true, defaultKey: 'extraPayment', default: 600, step: 50, help: 'A regular additional payment on top of the instalment.' },
+      { id: 'lump', label: 'One-time lump sum today', type: 'number', currency: true, default: 0, step: 500, help: 'Leave as zero to ignore.' },
     ],
     how: `
-      <p>Prepayment reduces the principal, and every rupee of principal removed stops earning interest for the rest of the tenure. That is why the saving compounds: a ₹5,000 monthly top-up on a ₹30 lakh loan can remove several years and several lakh in interest.</p>
-      <p>The calculator runs the loan twice — once at the original EMI, once with the extra payment — and reports the difference in total interest and in months to closure. A lump sum is applied immediately to the outstanding balance before the schedule is rebuilt.</p>
-      <p>Floating-rate home loans in India carry no prepayment penalty for individual borrowers. Fixed-rate loans may charge 2–3% of the amount prepaid, so check the sanction letter.</p>`,
+      <p>Prepayment reduces the principal, and every unit of principal removed stops attracting interest for the rest of the term. The saving therefore compounds: a small regular overpayment early in a long loan can remove years and a large amount of interest.</p>
+      <p>The calculator runs the loan twice — once at the original instalment, once with the extra payment — and reports the difference in total interest and in months to closure. A lump sum is applied to the balance before the schedule is rebuilt.</p>
+      <p>Whether overpaying is allowed, and whether there is a fee, depends on the lender and the loan type. Check the loan agreement before assuming penalty-free prepayment.</p>`,
     points: [
-      '<strong>Early prepayment saves the most</strong> — interest is front-loaded, so the same rupee does far more work in year two than in year fifteen.',
-      '<strong>Keep the EMI, cut the tenure</strong> — reducing the EMI instead of the tenure gives back far less interest saving.',
-      '<strong>No penalty on floating home loans</strong> — RBI bars foreclosure charges for individual borrowers on floating rates.',
-      '<strong>Tax benefit shrinks</strong> — prepaying reduces the interest you can claim under section 24(b).',
+      '<strong>Early overpayments save the most</strong> — interest is front-loaded, so the same amount does more work in year two than in year fifteen.',
+      '<strong>Monthly extras add up</strong> — a modest consistent overpayment can cut years from a long loan.',
+      '<strong>Keep the instalment, reduce the term</strong> — lowering the payment instead of the term gives back far less interest saving.',
+      '<strong>Check prepayment fees</strong> — some fixed-rate or personal loans charge a fee for early repayment.',
+      '<strong>Keep an emergency fund first</strong> — overpaying is irreversible; savings are not.',
     ],
     faq: [
-      { q: 'Is it better to prepay or increase the EMI?', a: 'Prepaying a lump sum reduces the principal immediately; increasing the EMI shortens the tenure gradually. For the same total outlay, a lump sum early usually saves more.' },
-      { q: 'Can I prepay a home loan at any time?', a: 'On floating-rate loans to individuals, yes, with no charges. Fixed-rate loans may carry a fee of 2–3% of the prepaid amount.' },
-      { q: 'How much should I keep before prepaying?', a: 'Keep at least six months of expenses as an emergency fund first. Prepayment is irreversible, an emergency fund is not.' },
+      { q: 'Is it better to overpay monthly or with a lump sum?', a: 'A lump sum reduces the balance immediately and saves the most for a given amount. A monthly overpayment spreads the cost. For the same total amount paid early, the lump sum usually wins.' },
+      { q: 'How much does an extra payment save?', a: 'It depends on the rate and remaining term. On long, high-interest loans early overpayments save many times their value in future interest; on short, low-rate loans the saving is modest.' },
+      { q: 'What if my lender charges a prepayment fee?', a: 'Compare the fee with the interest saved. If the fee exceeds the saving, or the loan\'s rate is below what your money could earn elsewhere after tax, overpaying may not be the best use of cash.' },
+      { q: 'Should I reduce the payment or the term?', a: 'Reducing the term saves more interest. Reducing the payment lowers monthly pressure but gives back most of the interest saving, because the balance stays higher for longer.' },
     ],
   },
 
   /* ------------------------------------------------------------------ */
   {
-    slug: 'sip',
+    slug: 'monthly-investment',
     category: 'investing',
-    name: 'SIP calculator',
-    navName: 'SIP returns',
-    title: 'SIP Calculator — Monthly Investment Growth and Returns',
-    h1: 'SIP calculator',
-    lede: 'What a monthly mutual fund investment becomes over time, and how much of it is your money versus returns.',
-    meta: 'Calculate the future value of a monthly SIP at any expected return and tenure, with the invested amount and estimated gains separated.',
-    keywords: ['sip calculator', 'mutual fund sip returns', 'sip future value'],
+    name: 'Monthly investment calculator',
+    navName: 'Monthly investment',
+    title: 'Monthly Investment Calculator — Growth, Returns and Step-Up',
+    h1: 'Monthly investment calculator',
+    lede: 'What a regular monthly investment becomes over time, and how much of the final value is your money versus investment returns.',
+    meta: 'Calculate the future value of a monthly investment at any expected return and term, with optional annual step-up, in your local currency.',
+    keywords: ['monthly investment calculator', 'sip calculator', 'systematic investment future value'],
     fields: [
-      { id: 'monthly', label: 'Monthly investment', type: 'number', default: 10000, prefix: '₹', step: 500 },
-      { id: 'rate', label: 'Expected annual return', type: 'number', default: 12, suffix: '%', step: 0.5, help: 'Equity funds have historically delivered 11–13% over long periods. Use a lower figure to be conservative.' },
+      { id: 'monthly', label: 'Monthly investment', type: 'number', currency: true, defaultKey: 'monthlyInvestment', default: 500, step: 50 },
+      { id: 'rate', label: 'Expected annual return', type: 'number', defaultKey: 'investReturn', default: 8, suffix: '%', step: 0.5, help: 'A diversified equity portfolio has historically averaged 7–10% over long periods. Use a lower figure to be conservative.' },
       { id: 'years', label: 'Investment period', type: 'number', default: 15, suffix: 'years', step: 1 },
-      { id: 'step', label: 'Annual step-up', type: 'number', default: 0, suffix: '%', step: 5, help: 'Increase the SIP every year by this percentage. 10% is a common choice.' },
+      { id: 'step', label: 'Annual step-up', type: 'number', default: 0, suffix: '%', step: 1, help: 'Increase the monthly amount every year by this percentage. 5–10% is common.' },
     ],
     how: `
-      <p>A systematic investment plan buys units at a fixed rupee amount every month. When markets fall you buy more units, when they rise you buy fewer — the average cost per unit smooths out over time.</p>
-      <p>The future value is computed month by month, so a step-up is handled properly: the instalment rises once a year and every subsequent contribution uses the higher amount. Compounding is monthly, at the annual return divided by twelve.</p>
-      <p>The split between invested amount and gains matters for planning. In the early years almost everything is your own money; after fifteen years the gains usually exceed total contributions.</p>`,
+      <p>A regular monthly investment buys assets at a fixed amount every month. When markets fall you buy more units, when they rise you buy fewer, so the average cost per unit smooths out over time.</p>
+      <p>The future value is calculated month by month with monthly compounding at the annual return divided by twelve. A step-up is handled properly: the contribution rises once a year and every later month uses the higher amount.</p>
+      <p>The split between contributions and gains matters for planning. In the early years almost everything is your own money; over long periods, compounded gains typically exceed everything you contributed.</p>`,
     points: [
-      '<strong>Time matters more than amount</strong> — starting ten years earlier beats doubling the monthly figure later.',
-      '<strong>Returns are not linear</strong> — a 12% average can include years of −20% and +40%. The calculator shows an average, not a promise.',
-      '<strong>Step-up is powerful</strong> — raising the SIP 10% a year roughly doubles the final corpus over long periods.',
-      '<strong>Equity gains are taxed</strong> — 12.5% long-term capital gains tax applies above the annual exemption on equity funds.',
+      '<strong>Time matters more than timing</strong> — starting early beats trying to pick the perfect entry point.',
+      '<strong>Returns are not linear</strong> — an 8% average can include years of −20% and +30%. This shows an average, not a promise.',
+      '<strong>Step-up is powerful</strong> — raising contributions with your salary compounds into a much larger final value.',
+      '<strong>Fees compound too</strong> — high fund charges reduce the final value just as surely as lower returns.',
+      '<strong>Tax depends on the wrapper</strong> — retirement accounts, index funds and savings accounts are taxed differently in each country.',
     ],
     faq: [
-      { q: 'What return should I assume for a SIP?', a: 'For a diversified Indian equity fund, 11–12% over ten years or more is a reasonable planning figure. Use 10% if you prefer a conservative estimate.' },
-      { q: 'Is SIP better than a lump sum?', a: 'SIP reduces timing risk and suits salaried cash flow. A lump sum invested for a long period often does slightly better mathematically, but with far more timing risk.' },
-      { q: 'How is SIP gain taxed?', a: 'Each instalment has its own holding period. Units held over a year attract 12.5% long-term capital gains tax above the annual exemption; shorter holdings are taxed at 20%.' },
-      { q: 'Can I stop a SIP anytime?', a: 'Yes. You can pause or cancel without penalty; existing units stay invested until you redeem them.' },
+      { q: 'What return should I assume?', a: 'For a diversified global equity portfolio, 6–8% a year over ten years or more is a commonly used planning range, lower for bonds or cash. Use a conservative figure and test a lower rate too.' },
+      { q: 'Is regular investing better than a lump sum?', a: 'Regular investing reduces timing risk and fits salaried cash flow. A lump sum invested for a long period often does slightly better mathematically, but with much more timing risk.' },
+      { q: 'How is the final value calculated?', a: 'Each month the balance grows by the monthly return and the contribution is added. With a step-up, the contribution increases by the chosen percentage at the end of each year.' },
+      { q: 'Can I stop a monthly investment anytime?', a: 'Yes, usually without penalty. Existing investments stay invested until you sell or redeem them, and tax applies when you do.' },
     ],
   },
 
   /* ------------------------------------------------------------------ */
   {
-    slug: 'fd',
+    slug: 'compound-interest',
     category: 'investing',
-    name: 'FD calculator',
-    navName: 'FD maturity',
-    title: 'FD Calculator — Fixed Deposit Maturity and Interest (India)',
-    h1: 'FD calculator',
-    lede: 'Maturity value of a fixed deposit with quarterly compounding, and what you actually keep after TDS.',
-    meta: 'Calculate fixed deposit maturity value and interest with quarterly compounding, plus the TDS deducted on interest above the threshold.',
-    keywords: ['fd calculator', 'fixed deposit maturity calculator', 'fd interest calculator'],
+    name: 'Compound interest calculator',
+    navName: 'Compound interest',
+    title: 'Compound Interest Calculator — Lump Sum Growth and Maturity',
+    h1: 'Compound interest calculator',
+    lede: 'See what a lump sum grows to with compound interest, and how much of the final value comes from the interest itself.',
+    meta: 'Calculate compound interest on a lump sum with annual, quarterly or monthly compounding, plus the effective annual yield.',
+    keywords: ['compound interest calculator', 'lump sum growth calculator', 'savings maturity calculator'],
     fields: [
-      { id: 'principal', label: 'Deposit amount', type: 'number', default: 500000, prefix: '₹', step: 10000 },
-      { id: 'rate', label: 'Interest rate (annual)', type: 'number', default: 7.25, suffix: '%', step: 0.05 },
-      { id: 'years', label: 'Tenure', type: 'number', default: 3, suffix: 'years', step: 1 },
-      { id: 'slab', label: 'Your income tax slab', type: 'select', default: '30', options: [['0', 'No tax'], ['5', '5%'], ['20', '20%'], ['30', '30%']], help: 'Interest is added to your income and taxed at your slab rate.' },
+      { id: 'principal', label: 'Initial amount', type: 'number', currency: true, defaultKey: 'savingsLump', default: 10000, step: 100 },
+      { id: 'rate', label: 'Annual interest rate', type: 'number', defaultKey: 'savingsRate', default: 4, suffix: '%', step: 0.05 },
+      { id: 'years', label: 'Number of years', type: 'number', default: 10, suffix: 'years', step: 1 },
+      { id: 'freq', label: 'Compounding frequency', type: 'select', default: 'annually', options: [['annually', 'Annually'], ['quarterly', 'Quarterly'], ['monthly', 'Monthly']] },
     ],
     how: `
-      <p>Banks compound fixed deposits quarterly. The maturity value uses the quarterly rate — annual rate divided by four — raised to the number of quarters, which is why the effective annual yield is slightly higher than the quoted rate.</p>
-      <p>Interest is fully taxable at your slab rate, not at a flat rate. Banks deduct TDS at 10% when interest crosses the threshold in a financial year, but the final liability depends on your slab — a 30% taxpayer owes more and settles it while filing.</p>
-      <p>Senior citizens usually earn an additional 0.50% and have a higher TDS threshold. The effective yield shown here is the annualised return after compounding, before tax.</p>`,
+      <p>Compound interest pays interest on your original amount and on interest already earned. The formula is <em>A = P × (1 + r ÷ n)^(n × t)</em>, where P is the initial amount, r the annual rate as a decimal, n the number of compounding periods a year and t the number of years.</p>
+      <p>The more often interest is compounded, the higher the effective annual yield compared with the quoted rate. Quarterly compounding is common for term deposits and fixed deposits, while daily or monthly compounding appears on savings accounts.</p>
+      <p>Interest is shown before tax. In most countries interest income is taxable each year at your marginal rate, even when it is reinvested, which lowers the real return.</p>`,
     points: [
-      '<strong>Quarterly compounding beats simple interest</strong> — a 7.25% FD yields about 7.45% effective annually.',
-      '<strong>Interest is taxed every year</strong> — even on a cumulative FD, you owe tax on accrued interest annually.',
-      '<strong>TDS is not the final tax</strong> — it is a prepayment; your slab decides the real liability.',
-      '<strong>Premature withdrawal cuts the rate</strong> — typically 0.5–1% lower than the contracted rate.',
-      '<strong>Deposit insurance covers ₹5 lakh</strong> per depositor per bank, so split large amounts across banks.',
+      '<strong>Compounding frequency matters</strong> — the same quoted rate yields slightly more when compounded more often.',
+      '<strong>Effective yield is the number to compare</strong> — it converts the quoted rate into what you actually earn in a year.',
+      '<strong>Tax cuts the real return</strong> — interest income is usually taxed at your marginal rate each year.',
+      '<strong>Inflation cuts it further</strong> — use the real return after inflation when planning long-term goals.',
+      '<strong>Fixed-rate savings carry inflation risk</strong> — a rate fixed for years can fall behind prices.',
     ],
     faq: [
-      { q: 'How is FD interest calculated?', a: 'A = P × (1 + r/4)^(4t), where P is the principal, r the annual rate as a decimal and t the tenure in years. Banks compound quarterly.' },
-      { q: 'Is FD interest taxable?', a: 'Yes, fully, at your slab rate. It is declared under income from other sources.' },
-      { q: 'What is the TDS threshold on FD interest?', a: 'Banks deduct 10% TDS once interest in a financial year crosses the threshold set for your category. Even below the threshold, the interest is taxable.' },
-      { q: 'Is a cumulative FD better than a payout FD?', a: 'Cumulative FDs compound and build a larger corpus; payout FDs give regular income. For accumulation, cumulative wins.' },
+      { q: 'How does compound interest work?', a: 'Each period, interest is calculated on the opening balance and added to it. The next period earns interest on the larger balance, so growth accelerates over time.' },
+      { q: 'What is the difference between quoted rate and effective yield?', a: 'The quoted rate is the nominal annual rate. Effective yield is what you actually earn after compounding within the year — slightly higher when compounding is more frequent.' },
+      { q: 'Is compound interest taxable?', a: 'In most countries interest earned is taxable at your income tax rate, usually when it accrues, even if paid at maturity. Tax rules vary by country.' },
+      { q: 'How is the calculator treating deposits?', a: 'It assumes a single initial amount left untouched for the whole term. For regular monthly deposits, use the monthly investment calculator instead.' },
     ],
   },
 
   /* ------------------------------------------------------------------ */
   {
-    slug: 'gratuity',
-    category: 'salary',
-    name: 'Gratuity calculator',
-    navName: 'Gratuity',
-    title: 'Gratuity Calculator — Payment on Resignation or Retirement (India)',
-    h1: 'Gratuity calculator',
-    lede: 'The lump sum you are owed after five years of service, calculated on last drawn basic and dearness allowance.',
-    meta: 'Calculate gratuity under the Payment of Gratuity Act using last drawn basic plus DA and years of service, with the ₹20 lakh exemption limit.',
-    keywords: ['gratuity calculator', 'gratuity calculation formula', 'gratuity on resignation'],
+    slug: 'vat',
+    category: 'tax',
+    name: 'VAT / GST / sales tax calculator',
+    navName: 'VAT / GST',
+    title: 'VAT, GST and Sales Tax Calculator — Add or Remove Tax',
+    h1: 'VAT / GST / sales tax calculator',
+    lede: 'Add tax to a net price or extract it from a tax-inclusive price, using your country\'s rate as the default.',
+    meta: 'Calculate VAT, GST or sales tax on any amount, adding or removing tax at your country\'s standard rate, in local currency.',
+    keywords: ['vat calculator', 'gst calculator', 'sales tax calculator', 'reverse vat calculator'],
     fields: [
-      { id: 'basic', label: 'Last drawn basic + DA (monthly)', type: 'number', default: 40000, prefix: '₹', step: 1000 },
-      { id: 'years', label: 'Years of service', type: 'number', default: 7, suffix: 'years', step: 1 },
-      { id: 'months', label: 'Extra months', type: 'number', default: 0, suffix: 'months', step: 1, help: 'More than six months counts as a full year.' },
+      { id: 'amount', label: 'Amount', type: 'number', currency: true, defaultKey: 'vatAmount', default: 1000, step: 10 },
+      { id: 'mode', label: 'The amount is', type: 'select', default: 'exclusive', options: [['exclusive', 'Before tax — add tax'], ['inclusive', 'Including tax — remove tax']] },
+      { id: 'rate', label: 'Tax rate', type: 'number', default: 20, suffix: '%', step: 0.5, help: 'Filled with your country\'s standard rate. Change it for a reduced rate.' },
     ],
     how: `
-      <p>Gratuity is governed by the Payment of Gratuity Act, 1972. It is payable after five continuous years of service, and the formula for covered establishments is 15 days of wages for each completed year.</p>
-      <p>Fifteen days is expressed as 15/26 of monthly basic plus dearness allowance, because a month is treated as 26 working days. Service of more than six months in the final year is rounded up to a full year.</p>
-      <p>Up to ₹20 lakh is exempt from income tax. Anything above that is taxable as salary income. For employees not covered by the Act, the divisor is 30 instead of 26, which produces a smaller amount.</p>`,
+      <p>Consumption taxes — VAT, GST or sales tax — are charged on the price of most goods and services. The standard rate differs by country, with reduced rates for essentials in many places.</p>
+      <p>Adding tax is straightforward: multiply the net price by the rate. Removing tax from an inclusive total is not — divide the total by (1 + rate) instead of subtracting the rate. Subtracting 20% from a tax-inclusive price overstates the base by about 4%.</p>
+      <p>The default rate comes from the selected country. Override it to test a reduced or higher rate, or a state or regional sales tax rate.</p>`,
     points: [
-      '<strong>Five years is the threshold</strong> — waived on death or disablement, and on termination in some cases.',
-      '<strong>Only basic plus DA counts</strong> — HRA, special allowance and bonus are excluded.',
-      '<strong>Six months rounds up</strong> — 7 years and 7 months counts as 8 years.',
-      '<strong>₹20 lakh is tax-free</strong> — the exemption is a lifetime limit across employers.',
-      '<strong>Employers often provision 4.81%</strong> of basic each year, which is exactly 15/26 divided by 12.',
+      '<strong>Never subtract the rate to remove tax</strong> — divide by (1 + rate) instead.',
+      '<strong>Tax-inclusive back-calculation</strong> — base = total ÷ (1 + rate); tax = total − base.',
+      '<strong>Reduced rates exist</strong> — many countries apply lower rates to food, books, energy or children\'s goods.',
+      '<strong>Cross-border sales differ</strong> — destination rules and reverse charge can change who charges the tax.',
+      '<strong>US sales tax varies</strong> — it is set by states and localities and added at checkout, not a national VAT.',
     ],
     faq: [
-      { q: 'What is the gratuity formula?', a: 'Gratuity = (15 ÷ 26) × last drawn monthly basic plus DA × completed years of service, for establishments covered by the Act.' },
-      { q: 'Do I get gratuity if I resign before five years?', a: 'No, not under the Act. Five continuous years of service is required, unless service ends due to death or disablement.' },
-      { q: 'Is gratuity taxable?', a: 'Up to ₹20 lakh is exempt for employees covered by the Act. The excess is added to your salary income and taxed at your slab rate.' },
-      { q: 'Does gratuity count towards CTC?', a: 'Yes, most employers include a gratuity provision of about 4.81% of basic in CTC, though it is paid only when you leave after five years.' },
+      { q: 'How do I remove tax from an inclusive price?', a: 'Divide the inclusive amount by (1 + rate). At 20%, divide by 1.20: an inclusive price of 1,200 has a net price of 1,000 and 200 of tax.' },
+      { q: 'Why does subtracting the percentage give the wrong answer?', a: 'Because the tax was calculated on the smaller net price, not on the total. Subtracting 20% from 1,200 gives 960 instead of the correct 1,000.' },
+      { q: 'Which rate should I use?', a: 'The calculator fills in your country\'s standard rate. Reduced rates apply to specific categories, and US sales tax depends on state and city.' },
+      { q: 'What is the difference between VAT and GST?', a: 'Both are multi-stage consumption taxes collected on the value added at each stage. GST is the name used in countries such as India, Australia, Canada and Singapore; VAT is used in the UK, EU and many others. The arithmetic is the same.' },
     ],
   },
 
   /* ------------------------------------------------------------------ */
   {
-    slug: 'gst',
-    category: 'business',
-    name: 'GST calculator',
-    navName: 'GST',
-    title: 'GST Calculator — Add or Remove GST at 5%, 12%, 18% and 28%',
-    h1: 'GST calculator',
-    lede: 'Add GST to a base price or extract it from an inclusive price, with the CGST and SGST split for intra-state sales.',
-    meta: 'Calculate GST inclusive and exclusive amounts at 5%, 12%, 18% and 28%, with the CGST and SGST split for intra-state transactions.',
-    keywords: ['gst calculator', 'reverse gst calculation', 'cgst sgst calculator'],
+    slug: 'savings-goal',
+    category: 'planning',
+    name: 'Savings goal calculator',
+    navName: 'Savings goal',
+    title: 'Savings Goal Calculator — How Much to Save Each Month',
+    h1: 'Savings goal calculator',
+    lede: 'How much you need to set aside each month to reach a target amount by a given date, assuming a return on your savings.',
+    meta: 'Calculate the monthly saving needed to reach a financial goal, accounting for money already saved and expected investment return.',
+    keywords: ['savings goal calculator', 'monthly saving calculator', 'how much to save calculator'],
     fields: [
-      { id: 'amount', label: 'Amount', type: 'number', default: 10000, prefix: '₹', step: 100 },
-      { id: 'mode', label: 'Amount is', type: 'select', default: 'exclusive', options: [['exclusive', 'Before GST — add GST'], ['inclusive', 'Including GST — remove GST']] },
-      { id: 'rate', label: 'GST rate', type: 'select', default: '18', options: [['5', '5%'], ['12', '12%'], ['18', '18%'], ['28', '28%']] },
-      { id: 'supply', label: 'Supply type', type: 'select', default: 'intra', options: [['intra', 'Intra-state — CGST + SGST'], ['inter', 'Inter-state — IGST']] },
+      { id: 'target', label: 'Savings goal', type: 'number', currency: true, defaultKey: 'goal', default: 150000, step: 500 },
+      { id: 'saved', label: 'Already saved', type: 'number', currency: true, default: 0, step: 500 },
+      { id: 'years', label: 'Years to goal', type: 'number', default: 10, suffix: 'years', step: 1 },
+      { id: 'rate', label: 'Expected annual return', type: 'number', defaultKey: 'investReturn', default: 8, suffix: '%', step: 0.5, help: 'Use the rate on the account or investments that will hold the savings.' },
     ],
     how: `
-      <p>GST is a destination-based tax on the value added at each stage. For a sale within the same state, the rate is split equally between CGST and SGST. For a sale across states, the full rate is charged as IGST and the revenue is apportioned between the two governments.</p>
-      <p>Adding GST is straightforward multiplication. Removing it is not — dividing an inclusive price by 1.18 is correct, but subtracting 18% from it is not, and that mistake understates the base by about 3%.</p>
-      <p>Businesses with turnover above the threshold must register, charge GST on invoices and file periodic returns. Input tax credit lets them offset GST already paid on purchases against the GST collected on sales.</p>`,
+      <p>The calculator divides the goal into two parts. Money you have already saved grows at the expected return for the whole period. The shortfall is covered by a fixed monthly contribution that also compounds each month.</p>
+      <p>Because the contributions earn returns too, the monthly amount needed is much smaller than the goal divided by the number of months — the longer the horizon and the higher the return, the bigger that gap becomes.</p>
+      <p>For a short or safe goal, use a low return or zero to see the plain amount you need to put aside each month.</p>`,
     points: [
-      '<strong>Never subtract the rate to reverse GST</strong> — divide by (1 + rate) instead.',
-      '<strong>CGST and SGST are equal halves</strong> — each gets 9% on an 18% intra-state sale.',
-      '<strong>IGST applies across states</strong> — and on imports.',
-      '<strong>Composition scheme</strong> — small businesses can pay a flat rate and skip input credit.',
-      '<strong>Input tax credit</strong> — GST paid on business purchases is recoverable against output GST.',
+      '<strong>Starting early shrinks the monthly amount</strong> — time does more work than the contribution itself.',
+      '<strong>Existing savings help twice</strong> — they grow and they reduce the amount you need to add.',
+      '<strong>Use a realistic return</strong> — cash savings might earn 3–4%, diversified investments more over long periods, but with volatility.',
+      '<strong>Round up the contribution</strong> — markets do not deliver a smooth return, so a small buffer helps.',
+      '<strong>Recheck each year</strong> — update the balance, the horizon and the rate as life changes.',
     ],
     faq: [
-      { q: 'How do I remove GST from a total?', a: 'Divide the inclusive amount by (1 + rate). For 18%, divide by 1.18. The base is ₹10,000 for an inclusive price of ₹11,800.' },
-      { q: 'What is the difference between CGST, SGST and IGST?', a: 'CGST and SGST are the central and state shares of an intra-state sale, each half the rate. IGST is the full rate on an inter-state sale, collected by the centre and shared with the destination state.' },
-      { q: 'Which GST rate applies to my product?', a: 'Rates are fixed by HSN classification: 5% for many essentials, 12% and 18% for most goods and services, 28% for luxury items. Check the schedule for your HSN or SAC code.' },
-      { q: 'Is GST charged on the discounted price?', a: 'Yes, GST applies to the transaction value after trade discounts shown on the invoice.' },
+      { q: 'How is the monthly saving calculated?', a: 'The future value of the amount already saved is subtracted from the goal. The remaining shortfall is converted to a level monthly contribution using the annuity formula at the monthly return rate.' },
+      { q: 'What if I set the return to zero?', a: 'Then the calculator simply divides the remaining goal by the number of months — useful for short-term goals held in cash.' },
+      { q: 'Should I include inflation?', a: 'The goal is entered in today\'s money, so enter a return net of inflation (the real return) if you want the target to keep its purchasing power.' },
+      { q: 'Does this account for taxes on returns?', a: 'No. Taxes on interest, dividends or gains vary by country and account type. Reducing the return assumption is a simple way to allow for them.' },
+    ],
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    slug: 'inflation',
+    category: 'planning',
+    name: 'Inflation calculator',
+    navName: 'Inflation',
+    title: 'Inflation Calculator — Future Cost and Purchasing Power',
+    h1: 'Inflation calculator',
+    lede: 'What today\'s money will cost in the future, and what a sum set aside today will be worth after years of rising prices.',
+    meta: 'Calculate the future cost of goods and the loss of purchasing power caused by inflation, using your country\'s inflation rate as the default.',
+    keywords: ['inflation calculator', 'purchasing power calculator', 'future cost calculator'],
+    fields: [
+      { id: 'amount', label: 'Amount today', type: 'number', currency: true, defaultKey: 'expense', default: 2000, step: 100 },
+      { id: 'years', label: 'Years from now', type: 'number', default: 10, suffix: 'years', step: 1 },
+      { id: 'rate', label: 'Annual inflation rate', type: 'number', defaultKey: 'inflation', default: 2.5, suffix: '%', step: 0.25, help: 'Filled with your country\'s recent inflation rate. Long-run targets are often around 2%.' },
+    ],
+    how: `
+      <p>Inflation means the same basket of goods costs more over time. The future cost is <em>A = P × (1 + i)^t</em>, where P is today's amount, i the annual inflation rate as a decimal and t the number of years.</p>
+      <p>The reverse calculation shows purchasing power: the same sum of money left under the mattress buys less in the future. Dividing by (1 + i)^t gives what today's amount will be worth in today's purchasing power.</p>
+      <p>Central banks in many countries target inflation around 2% a year, but actual inflation varies by country and by category of spending.</p>`,
+    points: [
+      '<strong>Small rates compound</strong> — at 3% inflation, prices rise about 34% in ten years.',
+      '<strong>Cash loses value</strong> — money earning below the inflation rate loses purchasing power in real terms.',
+      '<strong>Categories differ</strong> — housing, education and healthcare often rise faster than the headline rate.',
+      '<strong>Wages can lag</strong> — your real pay falls if inflation outpaces your salary increases.',
+      '<strong>Use real returns</strong> — when planning, subtract inflation from the return you expect.',
+    ],
+    faq: [
+      { q: 'How is future cost calculated?', a: 'Multiply today\'s amount by (1 + inflation rate) raised to the number of years. At 3% over ten years, 1,000 becomes about 1,344.' },
+      { q: 'What is purchasing power?', a: 'It is the amount of goods and services a sum of money can buy. Inflation reduces purchasing power over time.' },
+      { q: 'Which inflation rate should I use?', a: 'The calculator fills in a recent national rate for your selected country. You can change it to a long-run assumption — many central banks target around 2% — or to a category-specific rate.' },
+      { q: 'Does inflation affect my savings?', a: 'Yes. If your savings earn less than inflation after tax, their real value falls even though the balance stays the same or grows.' },
     ],
   },
 ];

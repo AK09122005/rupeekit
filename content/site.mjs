@@ -1,14 +1,12 @@
 // Site-wide settings. Change the brand here and everything follows.
 export const site = {
-  name: 'RupeeKit',
+  name: 'MoneyKit',
   domain: 'rupeekit.web.app',
   url: 'https://rupeekit.web.app',
-  tagline: 'India\u2019s money calculators',
+  tagline: 'Money calculators for the world',
   description:
-    'Free India money and tax calculators \u2014 in-hand salary from CTC, income tax under the new and old regime, HRA exemption, EMI, SIP, FD, gratuity and GST.',
+    'Free money calculators for 24 major economies — take-home salary, income tax, loan repayments, investing, savings, inflation and VAT, in your own currency.',
   email: 'uniquegene09@gmail.com',
-  rulesLabel: 'FY 2025-26 (AY 2026-27)',
-  rulesChecked: 'Income Tax Department, July 2026',
   builtLabel: 'December 2026',
 
   // AdSense — deliberately OFF. When Google is ready for this property, set
@@ -21,6 +19,7 @@ export const site = {
 export const nav = [
   { href: '/', label: 'Home' },
   { href: '/calculators', label: 'All calculators' },
+  { href: '/countries', label: 'Countries' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
 ];

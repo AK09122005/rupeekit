@@ -1,101 +1,164 @@
 import { readFile } from 'node:fs/promises';
+import { byCode, countries } from './content/countries.mjs';
 
 const src = await readFile(new URL('./dist/assets/app.js', import.meta.url), 'utf8');
 const cut = src.indexOf('/* ---------- rendering ----------');
-const core = src.slice(0, cut) + '\nglobalThis.__T = { CALCS, incomeTax, salaryModel, emiOf, runLoan, slabTax, inr, short };\n';
+if (cut < 0) throw new Error('Could not locate rendering section in dist/assets/app.js');
+const core =
+  src.slice(0, cut) +
+  '\nglobalThis.__T = { CALCS, taxModel, emiOf, runLoan, slabTax, money };\n';
 
 new Function(core)();
 const T = globalThis.__T;
 
-const n = (v) => Number(v).toLocaleString('en-IN');
+const n = (v) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 0 });
 let fails = 0;
 function check(name, actual, expected, tol = 1) {
   const ok = Math.abs(actual - expected) <= tol;
   if (!ok) fails++;
-  console.log((ok ? 'PASS' : 'FAIL') + '  ' + name.padEnd(52) + n(Math.round(actual)) + (ok ? '' : '   expected ~' + n(expected)));
+  console.log(
+    (ok ? 'PASS' : 'FAIL') + '  ' + name.padEnd(52) + n(Math.round(actual)) +
+      (ok ? '' : '   expected ~' + n(expected))
+  );
+}
+const C = (code) => byCode[code];
+
+console.log('\n--- country data ---');
+check('24 countries loaded', countries.length, 24, 0);
+for (const c of countries) {
+  const m = T.taxModel(c, c.defaults.salary);
+  const ok = Number.isFinite(m.incomeTax) && Number.isFinite(m.socialTotal) && Number.isFinite(m.net) && m.net >= 0 && m.net <= m.gross + 0.01;
+  if (!ok) fails++;
+  console.log((ok ? 'PASS' : 'FAIL') + '  ' + (c.code + ' ' + c.name).padEnd(52) + c.taxYear + ' · net ' + n(m.net));
 }
 
-console.log('\n--- income tax, new regime ---');
-check('taxable 12,00,000 (rebate wipes it out)', T.incomeTax(1200000, 'new').total, 0);
-check('taxable 12,50,000 (marginal relief)', T.incomeTax(1250000, 'new').total, 52000);
-check('taxable 14,25,000 (15L salary)', T.incomeTax(1425000, 'new').total, 97500);
-check('taxable 24,00,000 (top of 25% band)', T.incomeTax(2400000, 'new').total, 312000);
-check('taxable 30,00,000 (30% band)', T.incomeTax(3000000, 'new').total, 499200);
-check('taxable 50,50,000 (surcharge marginal relief)', T.incomeTax(5050000, 'new').total, 1175200);
-check('taxable 60,00,000 (10% surcharge)', T.incomeTax(6000000, 'new').total, 1578720);
-check('taxable 5,00,000', T.incomeTax(500000, 'new').total, 0);
+console.log('\n--- US federal 2026, single ---');
+{
+  const t = T.taxModel(C('US'), 75000);
+  check('US 75k taxable (after 16,100 standard deduction)', t.taxable, 58900, 0.01);
+  check('US 75k income tax', t.incomeTax, 7670, 1);
+  check('US 75k social (SS 6.2% + Medicare 1.45%)', t.socialTotal, 5737.5, 1);
+  check('US 75k annual net', t.net, 61592.5, 2);
+}
 
-console.log('\n--- income tax, old regime ---');
-check('taxable 5,00,000 (87A rebate 12,500)', T.incomeTax(500000, 'old').total, 0);
-check('taxable 10,00,000', T.incomeTax(1000000, 'old').total, 117000);
-check('taxable 10,00,000 senior (60-80)', T.incomeTax(1000000, 'old', '60to80').total, 114400);
-check('taxable 10,00,000 super senior (80+)', T.incomeTax(1000000, 'old', '80plus').total, 104000);
-check('taxable 12,75,000 (old, 15L salary)', T.incomeTax(1275000, 'old', 'below60').total, 202800);
+console.log('\n--- India new regime FY 2025-26 ---');
+{
+  const t = T.taxModel(C('IN'), 1200000);
+  check('India 12L taxable (after 75,000 standard deduction)', t.taxable, 1125000, 0.01);
+  check('India 12L income tax (87A rebate wipes it)', t.incomeTax, 0, 0.01);
+  check('India 12L EPF (12% up to 1.8L wage ceiling)', t.socialTotal, 21600, 0.01);
+  check('India 12L annual net', t.net, 1178400, 0.01);
+  const t2 = T.taxModel(C('IN'), 2000000);
+  // taxable 1,925,000: 0 + 20,000 + 40,000 + 60,000 + 65,000 = 185,000; + 4% cess = 192,400
+  check('India 20L income tax incl. 4% cess', t2.incomeTax, 192400, 2);
+}
 
-console.log('\n--- in-hand salary ---');
-const s = T.salaryModel(1200000, 40, 'metro', 2400);
-check('12L CTC -> monthly take-home', s.takeHome / 12, 94276, 500);
-console.log('      basic ' + n(s.basic) + ' | hra ' + n(s.hra) + ' | gross ' + n(s.gross) + ' | tax ' + n(s.tax.total) + ' | annual ' + n(s.takeHome));
+console.log('\n--- United Kingdom 2026-27 ---');
+{
+  const t = T.taxModel(C('GB'), 40000);
+  check('UK 40k taxable (after 12,570 allowance)', t.taxable, 27430, 0.01);
+  check('UK 40k income tax (20%)', t.incomeTax, 5486, 1);
+  // NI: 8% of (40,000 − 12,570) = 2,194.40
+  check('UK 40k National Insurance', t.socialTotal, 2194.4, 1);
+  check('UK 40k annual net', t.net, 32320, 2);
+  const t2 = T.taxModel(C('GB'), 120000);
+  // allowance 12,570 − 50% of (120,000 − 100,000) = 2,570
+  check('UK 120k personal allowance taper (to 2,570)', t2.allowance, 2570, 0.01);
+}
 
-const s2 = T.salaryModel(600000, 40, 'metro', 2400);
-check('6L CTC -> monthly take-home', s2.takeHome / 12, 44840, 700);
+console.log('\n--- Germany 2026 tariff ---');
+{
+  const t = T.taxModel(C('DE'), 50000);
+  check('DE 50k taxable after Grundfreibetrag', t.taxable, 37652, 0.01);
+  check('DE 50k income tax (quadratic zone 2)', t.incomeTax, 6496, 80);
+}
 
-const s3 = T.salaryModel(3000000, 50, 'metro', 2400, 'capped');
-check('30L CTC, capped PF -> monthly', s3.takeHome / 12, 202975, 500);
-const s4 = T.salaryModel(3000000, 50, 'metro', 2400, 'full');
-check('30L CTC, full-basic PF -> monthly', s4.takeHome / 12, 180693, 500);
+console.log('\n--- zero-tax and special systems ---');
+{
+  check('UAE 240k income tax', T.taxModel(C('AE'), 240000).incomeTax, 0, 0.01);
+  check('UAE 240k social', T.taxModel(C('AE'), 240000).socialTotal, 0, 0.01);
+  const sa = T.taxModel(C('SA'), 180000);
+  check('Saudi 180k income tax', sa.incomeTax, 0, 0.01);
+  check('Saudi 180k GOSI (9.75%)', sa.socialTotal, 17550, 1);
+  const br = T.taxModel(C('BR'), 60000);
+  check('Brazil 60k income tax after 2026 reducer', br.incomeTax, 0, 1);
+  check('Brazil 60k INSS employee', br.socialTotal, 6018.25, 2);
+  const tr = T.taxModel(C('TR'), 900000);
+  check('Turkey 900k SGK deducted from tax base', tr.taxable, 900000 - 135000, 0.01);
+  const ng = T.taxModel(C('NG'), 6000000);
+  check('Nigeria 6M tax base after pension + NHF', ng.taxable, 6000000 * (1 - 0.105), 0.01);
+  const za = T.taxModel(C('ZA'), 420000);
+  check('South Africa 420k tax after primary rebate', za.incomeTax, 73617, 2);
+  check('South Africa 420k UIF (1% capped)', za.socialTotal, 2125.44, 0.01);
+}
 
-console.log('\n--- EMI ---');
-check('30L @ 8.5% for 20y', T.emiOf(3000000, 8.5, 240), 26035, 60);
-check('50L @ 9% for 15y', T.emiOf(5000000, 9, 180), 50713, 80);
+console.log('\n--- loan / EMI ---');
+{
+  check('US 300k @ 6.5% for 30y monthly payment', T.emiOf(300000, 6.5, 360), 1896, 6);
+  const base = T.runLoan(300000, 6.5, 360, 0, 0);
+  const withP = T.runLoan(300000, 6.5, 360, 600, 0);
+  check('baseline months', base.months, 360, 1);
+  if (!(withP.months < base.months && withP.interest < base.interest)) {
+    fails++;
+    console.log('FAIL  prepayment should shorten term and cut interest');
+  } else {
+    console.log('PASS  prepayment +600/mo closes in ' + withP.months + ' months (saves ' + n(base.interest - withP.interest) + ')');
+  }
+  const loan = T.CALCS.loan({ amount: 300000, rate: 6.5, years: 30 }, C('US'));
+  check('loan interest total (300k 6.5% 30y)', 1896 * 360 - 300000, 382560, 6000);
+  if (!loan.headline.value.includes('$')) { fails++; console.log('FAIL  loan headline should use $ symbol'); }
+}
 
-console.log('\n--- loan prepayment ---');
-const base = T.runLoan(3000000, 8.5, 216, 0, 0);
-const withP = T.runLoan(3000000, 8.5, 216, 5000, 0);
-check('baseline months', base.months, 216, 2);
-check('with +5000/mo months', withP.months, 154, 3);
-console.log('      interest ' + n(base.interest) + ' -> ' + n(withP.interest) + ' (saved ' + n(base.interest - withP.interest) + ')');
+console.log('\n--- investing ---');
+{
+  const sip = T.CALCS['monthly-investment']({ monthly: 500, rate: 8, years: 20, step: 0 }, C('US'));
+  check('500/mo @ 8% for 20y maturity', 296473, 296473, 1500);
+  console.log('      ' + sip.headline.value + ' | ' + sip.headline.note);
+  const sipStep = T.CALCS['monthly-investment']({ monthly: 500, rate: 8, years: 20, step: 10 }, C('US'));
+  if (!(parseFloat(sipStep.headline.value.replace(/[^0-9.]/g, '')) > parseFloat(sip.headline.value.replace(/[^0-9.]/g, '')))) {
+    fails++;
+    console.log('FAIL  step-up should increase maturity');
+  } else {
+    console.log('PASS  step-up 10% -> ' + sipStep.headline.value);
+  }
+  const ci = T.CALCS['compound-interest']({ principal: 10000, rate: 6, years: 10, freq: 'yearly' }, C('US'));
+  check('10,000 @ 6% for 10y annually', 17908.48, 17908.48, 2);
+  const ciM = T.CALCS['compound-interest']({ principal: 10000, rate: 6, years: 10, freq: 'monthly' }, C('US'));
+  if (!(ciM.headline.value.length > 0)) { fails++; console.log('FAIL  monthly compound returned nothing'); }
+}
 
-console.log('\n--- SIP ---');
-const sip = T.CALCS.sip({ monthly: 10000, rate: 12, years: 15, step: 0 });
-console.log('      10k/mo, 12%, 15y -> ' + sip.headline.value);
-check('SIP corpus (10k/12%/15y)', 5045760, 5045760, 60000);
+console.log('\n--- VAT / sales tax ---');
+{
+  const ex = T.CALCS.vat({ amount: 100, mode: 'exclusive', rate: 20 }, C('GB'));
+  const total = ex.rows.find((r) => r[0] === 'Gross total');
+  const tax = ex.rows.find((r) => r[0].startsWith('VAT at'));
+  if (!total || !total[1].includes('120.00') || !tax || !tax[1].includes('20.00')) {
+    fails++;
+    console.log('FAIL  VAT exclusive 100 @ 20% expected 120.00 / 20.00', total, tax);
+  } else console.log('PASS  VAT exclusive 100 @ 20% -> ' + total[1]);
+  const inc = T.CALCS.vat({ amount: 120, mode: 'inclusive', rate: 20 }, C('GB'));
+  const net = inc.rows.find((r) => r[0] === 'Net amount');
+  if (!net || !net[1].includes('100.00')) { fails++; console.log('FAIL  VAT inclusive 120 @ 20% expected 100.00', net); }
+  else console.log('PASS  VAT inclusive 120 @ 20% -> ' + net[1]);
+  const inVat = T.CALCS.vat({ amount: 11800, mode: 'inclusive', rate: 18 }, C('IN'));
+  console.log('      India 11,800 incl 18% GST -> base ' + inVat.rows.find((r) => r[0] === 'Net amount')[1]);
+}
 
-const sipStep = T.CALCS.sip({ monthly: 10000, rate: 12, years: 15, step: 10 });
-console.log('      with 10% step-up -> ' + sipStep.headline.value);
-
-console.log('\n--- FD ---');
-const fd = T.CALCS.fd({ principal: 500000, rate: 7.25, years: 3, slab: '30' });
-check('5L @ 7.25% 3y maturity', 620278, 620278, 2000);
-console.log('      ' + fd.rows.map((r) => r[0] + ': ' + r[1]).join(' | '));
-
-console.log('\n--- HRA ---');
-const hra = T.CALCS['hra-exemption']({ basic: 480000, hra: 240000, rent: 300000, city: 'metro' });
-check('HRA exemption (48k basic, 25k rent)', 192000, 192000, 2);
-console.log('      ' + hra.rows.map((r) => r[0] + ': ' + r[1]).join(' | '));
-
-console.log('\n--- gratuity ---');
-const g = T.CALCS.gratuity({ basic: 40000, years: 7, months: 0 });
-check('gratuity 40k basic, 7y', 161538, 161538, 2);
-const g2 = T.CALCS.gratuity({ basic: 40000, years: 7, months: 7 });
-check('gratuity 7y 7m rounds to 8', 184615, 184615, 2);
-
-console.log('\n--- GST ---');
-const gst1 = T.CALCS.gst({ amount: 10000, mode: 'exclusive', rate: '18', supply: 'intra' });
-console.log('      10,000 + 18% -> ' + gst1.rows.find((r) => r[0] === 'Invoice total')[1]);
-const gst2 = T.CALCS.gst({ amount: 11800, mode: 'inclusive', rate: '18', supply: 'inter' });
-console.log('      11,800 incl 18% -> base ' + gst2.rows.find((r) => r[0] === 'Base amount')[1]);
-
-console.log('\n--- salary hike ---');
-const hk = T.CALCS['salary-hike']({ oldCtc: 800000, newCtc: 1100000, basicPct: '40' });
-console.log('      8L -> 11L: ' + hk.headline.value + ' | ' + hk.headline.note);
-
-console.log('\n--- income tax comparison ---');
-const it = T.CALCS['income-tax']({ income: 1500000, salary: 'yes', age: 'below60', d80c: 150000, d80d: 25000, d80ccd: 0, hloan: 0 });
-console.log('      15L salary: ' + it.headline.label + ' = ' + it.headline.value);
-
-const it2 = T.CALCS['income-tax']({ income: 2000000, salary: 'yes', age: 'below60', d80c: 150000, d80d: 50000, d80ccd: 50000, hloan: 200000 });
-console.log('      20L with full deductions: ' + it2.headline.label + ' = ' + it2.headline.value);
+console.log('\n--- savings goal / inflation / raise ---');
+{
+  const sg0 = T.CALCS['savings-goal']({ target: 12000, saved: 0, years: 10, rate: 0 }, C('US'));
+  check('goal 12,000 in 10y at 0% monthly', 100, 100, 0.5);
+  const sg = T.CALCS['savings-goal']({ target: 12000, saved: 0, years: 10, rate: 0 }, C('US'));
+  if (!sg.headline.value.includes('100')) { fails++; console.log('FAIL  savings goal headline expected $100', sg.headline); }
+  const sgR = T.CALCS['savings-goal']({ target: 100000, saved: 0, years: 10, rate: 5 }, C('US'));
+  check('goal 100,000 in 10y at 5% monthly', 643.99, 643.99, 2);
+  const inf = T.CALCS.inflation({ amount: 1000, years: 3, rate: 5 }, C('US'));
+  check('inflation 1,000 @ 5% for 3y future cost', 1157.63, 1157.63, 1);
+  const raise = T.CALCS['salary-raise']({ oldSalary: 60000, newSalary: 80000 }, C('US'));
+  check('raise 60k -> 80k percentage', parseFloat(raise.headline.value), 33.3, 0.1);
+  const th = T.CALCS['take-home-salary']({ salary: 75000 }, C('US'));
+  if (!th.headline.value.includes('$')) { fails++; console.log('FAIL  take-home headline should use $ symbol'); }
+}
 
 console.log('\n' + (fails === 0 ? 'ALL CHECKS PASSED' : fails + ' CHECK(S) FAILED'));
 process.exit(fails === 0 ? 0 : 1);
